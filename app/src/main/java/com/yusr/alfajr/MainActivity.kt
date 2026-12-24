@@ -50,6 +50,12 @@ class MainActivity : Activity() {
 
     inner class Bridge {
         @JavascriptInterface
+        @JavascriptInterface
+        fun deviceType(): String {
+            return if (packageManager.hasSystemFeature("android.hardware.type.watch")) "watch" else "phone"
+        }
+
+        @JavascriptInterface
         fun sync(json: String) {
             val o = JSONObject(json)
             val e = Scheduler.prefs(this@MainActivity).edit()

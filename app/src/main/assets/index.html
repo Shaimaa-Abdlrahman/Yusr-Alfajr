@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=340, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>يُسر الفجر – إدلب | ساعة المسجد</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -463,16 +463,16 @@
     button.unlock { background:var(--accent); color:#14110b; border-color:var(--accent); }
     body.fullscreen-mode .watch-bezel { transform:scale(min(1.22, 2.6vmin / 3.4)); }
     /* Native Wear OS mode */
-    body.native { padding:0; min-height:100vh; overflow-x:hidden; background:#000; }
-    body.native header, body.native .exit-fs-btn { display:none; }
-    body.native .main-grid { display:block; }
-    body.native .watch-bezel { width:100vw; height:100vw; border-radius:0; padding:0; box-shadow:none; background:none; }
-    body.native .watch-screen { border:none; }
-    body.native .controls-panel { display:none; padding:56px 14px 40px; }
-    body.native.show-settings .controls-panel { display:flex; }
-    body.native.show-settings .watch-stage { display:none; }
+    body.device-watch.native { padding:0; min-height:100vh; overflow-x:hidden; background:#000; }
+    body.device-watch.native header, body.device-watch.native .exit-fs-btn { display:none; }
+    body.device-watch.native .main-grid { display:block; }
+    body.device-watch.native .watch-bezel { width:100vw; height:100vw; border-radius:0; padding:0; box-shadow:none; background:none; }
+    body.device-watch.native .watch-screen { border:none; }
+    body.device-watch.native .controls-panel { display:none; padding:56px 14px 40px; }
+    body.device-watch.native.show-settings .controls-panel { display:flex; }
+    body.device-watch.native.show-settings .watch-stage { display:none; }
     #backBtn { display:none; }
-    body.native #backBtn { display:block; }
+    body.device-watch.native #backBtn { display:block; }
   </style>
 </head>
 <body data-theme="purple">
@@ -611,14 +611,32 @@
   <script>
     // ========= State & Storage =========
     const NATIVE = !!window.Android;
-    if (NATIVE) document.body.classList.add('native');
+    const detectDevice = () => {
+      if (NATIVE) {
+        try { return Android.deviceType() === 'watch' ? 'watch' : 'phone'; } catch (_) {}
+      }
+      const w = Math.min(window.innerWidth || screen.width, window.innerHeight || screen.height);
+      if (w <= 450 && (window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window)) return 'phone';
+      if (w <= 500) return 'watch';
+      if (w <= 1100) return 'tablet';
+      return 'desktop';
+    };
+    function applyDeviceLayout() {
+      const type = detectDevice();
+      document.body.classList.remove('device-watch','device-phone','device-tablet','device-desktop');
+      document.body.classList.add('device-' + type);
+      if (NATIVE) document.body.classList.add('native');
+      document.documentElement.dataset.device = type;
+    }
+    applyDeviceLayout();
+    window.addEventListener('resize', applyDeviceLayout);
     const STORAGE_KEY = 'yusr_alfajr_settings_v2';
     const CACHE_KEY = 'yusr_alfajr_prayers_cache_v2';
 
     const DEFAULT_SETTINGS = {
       iqamaDelay: { Fajr: 20, Dhuhr: 15, Asr: 15, Maghrib: 10, Isha: 15 },
       format: '12',
-      theme: 'purple',
+      theme: 'navy',
       alertsEnabled: true,
       hourlyEnabled: true,
       customMessage: 'أحمد بحبك ❤️❤️'
@@ -1045,8 +1063,10 @@
     };
     if (NATIVE) {
       document.getElementById('unlockBtn').style.display = 'none';
-      document.querySelector('.watch-screen').addEventListener('click', () => document.body.classList.add('show-settings'));
-      document.getElementById('backBtn').onclick = () => { document.body.classList.remove('show-settings'); window.scrollTo(0, 0); };
+      if (detectDevice() === 'watch') {
+        document.querySelector('.watch-screen').addEventListener('click', () => document.body.classList.add('show-settings'));
+        document.getElementById('backBtn').onclick = () => { document.body.classList.remove('show-settings'); window.scrollTo(0, 0); };
+      }
       pushConfig();
     }
 

@@ -15,3 +15,11 @@
 - المنبهات (الأذان والإقامة والتذكير الساعي) تعمل من النظام نفسه ولو كانت الشاشة مطفأة.
 - اضغط على وجه الساعة لفتح الإعدادات (مدة الإقامة، الرسالة، الثيم).
 - الملفات الصوتية في app/src/main/res/raw، والواجهة في app/src/main/assets/index.html.
+
+
+## Adaptive device layouts and random reminders
+- The app detects Wear OS watches versus Android phones through the native Android bridge.
+- The HTML interface also adapts to phone, tablet, and desktop browser widths.
+- When reminders are enabled, three daily reminders are scheduled at randomized times between 09:00 and 22:00. The selected times remain stable for that day.
+- Reminder text uses the saved message (default: أحمد بحبك ❤️❤️), with notification, vibration, and the configured alert sound.
+- The watch hardware feature is optional so compatible Android phones can install the same app.

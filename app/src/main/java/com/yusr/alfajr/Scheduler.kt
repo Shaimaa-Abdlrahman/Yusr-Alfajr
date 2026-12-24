@@ -75,7 +75,32 @@ object Scheduler {
             slot(1 + i, cal(h, m), "adhan", NAMES[k]!!)
             slot(11 + i, cal(h, m, p.getInt("iqama_$k", DEFAULT_IQAMA[k]!!)), "iqama", NAMES[k]!!)
         }
-        for (h in 9..22) slot(20 + h, cal(h, 0), "hourly")
+        // Three reminders at random times each day between 09:00 and 22:00.
+        // Keep today's chosen times stable when settings are synchronized.
+        val dayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        val savedDay = p.getString("random_day", "")
+        val randomTimes = if (savedDay == dayKey) {
+            runCatching {
+                org.json.JSONArray(p.getString("random_times", "[]"))
+                    .let { a -> (0 until a.length()).map { a.getLong(it) } }
+            }.getOrDefault(emptyList())
+        } else emptyList()
+        val chosenTimes = if (randomTimes.size == 3) randomTimes else {
+            val start = cal(9, 0)
+            val end = cal(22, 0) - 1
+            val candidates = mutableListOf<Long>()
+            val rng = java.util.Random()
+            while (candidates.size < 3) {
+                val candidate = start + (rng.nextDouble() * (end - start)).toLong()
+                if (candidates.all { kotlin.math.abs(it - candidate) >= 2 * 60 * 60 * 1000L }) candidates.add(candidate)
+            }
+            candidates.sorted().also { values ->
+                val array = org.json.JSONArray()
+                values.forEach { array.put(it) }
+                p.edit().putString("random_day", dayKey).putString("random_times", array.toString()).apply()
+            }
+        }
+        chosenTimes.forEachIndexed { index, time -> slot(200 + index, time, "hourly") }
         slot(99, cal(0, 5, plusDay = 1), "refresh")
     }
 }
