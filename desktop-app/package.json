@@ -1,0 +1,38 @@
+{
+  "name": "yusr-al-fajr-windows",
+  "version": "1.0.0",
+  "description": "Yusr Al-Fajr desktop app",
+  "main": "main.js",
+  "author": "Yusr Al-Fajr",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.yusr.alfajr.desktop",
+    "productName": "Yusr Al-Fajr",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
